@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="24题测试帮你精准判断该辞职还是再撑一年，生成专属职业状态诊断报告。" />
+  <title>辞职决策测试 — 你该辞职还是再撑一年？</title>
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --bg-card: #ffffff;
+      --text: #1f1d1a;
+      --text-secondary: #6b6560;
+      --accent: #e8733a;
+      --accent-light: #fef3ec;
+      --accent-dark: #c95a20;
+      --border: #ece5de;
+      --shadow: rgba(232, 115, 58, 0.08);
+      --shadow-hover: rgba(232, 115, 58, 0.16);
+      --progress-bg: #ece5de;
+      --option-bg: #fdf9f6;
+      --option-border: #ece5de;
+      --option-hover: #fef3ec;
+      --option-selected: #e8733a;
+      --option-selected-text: #ffffff;
+      --tag-bg: #fef3ec;
+      --tag-text: #e8733a;
+      --gradient-start: #faf7f4;
+      --gradient-end: #f5efe8;
+      --loading-dot: #e8733a;
+      --warning-bg: #fff8f0;
+      --warning-border: #f5d5a0;
+    }
+
+    .dark {
+      --bg: #161412;
+      --bg-card: #221f1b;
+      --text: #f0ebe5;
+      --text-secondary: #a89f96;
+      --accent: #f0924e;
+      --accent-light: #2e2218;
+      --accent-dark: #ffb070;
+      --border: #342e28;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --shadow-hover: rgba(240, 146, 78, 0.15);
+      --progress-bg: #342e28;
+      --option-bg: #28231e;
+      --option-border: #342e28;
+      --option-hover: #2e2218;
+      --option-selected: #f0924e;
+      --option-selected-text: #161412;
+      --tag-bg: #2e2218;
+      --tag-text: #f0924e;
+      --gradient-start: #161412;
+      --gradient-end: #1c1814;
+      --loading-dot: #f0924e;
+      --warning-bg: #2e2518;
+      --warning-border: #4a3a20;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .theme-toggle {
+      position: fixed; top: 16px; right: 16px;
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1.5px solid var(--border); background: var(--bg-card);
+      color: var(--text-secondary); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; z-index: 100; transition: all 0.3s;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container {
+      max-width: 480px; margin: 0 auto; padding: 20px 16px; min-height: 100vh;
+    }
+
+    /* ===== Landing ===== */
+    .landing {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 90vh; text-align: center; animation: fadeIn 0.6s ease;
+    }
+    .landing-icon { font-size: 56px; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+    .landing-title { font-size: 24px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+    .landing-subtitle { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 32px; max-width: 320px; }
+    .landing-features { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; justify-content: center; }
+    .landing-feature { padding: 6px 14px; border-radius: 20px; font-size: 13px; background: var(--tag-bg); color: var(--tag-text); font-weight: 500; }
+    .landing-desc { font-size: 14px; color: var(--text-secondary); line-height: 2; margin-bottom: 36px; max-width: 320px; text-align: left; }
+    .landing-desc p { margin-bottom: 4px; }
+    .btn-start {
+      width: 100%; max-width: 320px; padding: 16px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff;
+      font-size: 17px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 4px 16px rgba(232, 115, 58, 0.3); letter-spacing: 1px;
+    }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(232, 115, 58, 0.4); }
+    .btn-start:active { transform: translateY(0); }
+    .landing-disclaimer { margin-top: 24px; font-size: 12px; color: var(--text-secondary); opacity: 0.6; line-height: 1.6; max-width: 320px; }
+
+    /* ===== Quiz ===== */
+    .quiz { display: none; flex-direction: column; min-height: 90vh; }
+    .quiz.active { display: flex; animation: fadeIn 0.4s ease; }
+    .progress-bar { width: 100%; height: 4px; background: var(--progress-bg); border-radius: 2px; margin-bottom: 32px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-dark)); border-radius: 2px; transition: width 0.4s ease; }
+    .progress-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; font-weight: 500; }
+    .question-card { flex: 1; display: flex; flex-direction: column; }
+    .question-text { font-size: 18px; font-weight: 600; line-height: 1.7; margin-bottom: 28px; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      padding: 16px 18px; border-radius: 14px; border: 1.5px solid var(--option-border);
+      background: var(--option-bg); color: var(--text); font-size: 15px; line-height: 1.6;
+      cursor: pointer; transition: all 0.25s ease; text-align: left;
+    }
+    .option:hover { border-color: var(--accent); background: var(--option-hover); transform: translateX(4px); }
+    .option:active { transform: translateX(2px) scale(0.99); }
+    .option.selected { border-color: var(--option-selected); background: var(--option-selected); color: var(--option-selected-text); font-weight: 500; }
+
+    /* ===== Loading ===== */
+    .loading { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 90vh; text-align: center; }
+    .loading.active { display: flex; animation: fadeIn 0.5s ease; }
+    .loading-dots { display: flex; gap: 8px; margin-bottom: 32px; }
+    .loading-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--loading-dot); animation: bounce 1.4s ease-in-out infinite; }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+    .loading-text { font-size: 15px; color: var(--text-secondary); line-height: 2; }
+
+    /* ===== Result ===== */
+    .result { display: none; flex-direction: column; }
+    .result.active { display: flex; animation: fadeIn 0.6s ease; }
+    .result-header { text-align: center; margin-bottom: 24px; }
+    .result-icon { font-size: 56px; margin-bottom: 16px; }
+    .result-type-label { display: inline-block; padding: 6px 16px; border-radius: 20px; background: var(--tag-bg); color: var(--tag-text); font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+    .result-title { font-size: 22px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+    .result-subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+    .result-card { background: var(--bg-card); border-radius: 16px; padding: 24px 20px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: 0 2px 12px var(--shadow); }
+    .result-card-title { font-size: 16px; font-weight: 600; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .result-card p { font-size: 14.5px; line-height: 2; color: var(--text-secondary); }
+    .result-card p strong { color: var(--text); font-weight: 600; }
+    .result-highlight { background: var(--accent-light); border-radius: 12px; padding: 16px; margin-top: 12px; }
+    .result-highlight p { font-size: 14px; color: var(--text); }
+    .result-advice-list { list-style: none; padding: 0; }
+    .result-advice-list li { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14.5px; line-height: 1.7; color: var(--text-secondary); display: flex; gap: 10px; }
+    .result-advice-list li:last-child { border-bottom: none; }
+    .result-advice-list li .num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tag-bg); color: var(--tag-text); font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .result-blind-list { list-style: none; padding: 0; }
+    .result-blind-list li { padding: 10px 16px; margin-bottom: 8px; border-radius: 10px; background: var(--option-bg); font-size: 14px; line-height: 1.7; color: var(--text-secondary); border-left: 3px solid var(--accent); }
+    .result-warning { background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .result-warning p { font-size: 14px; line-height: 1.8; color: var(--text); }
+    .result-quote { text-align: center; padding: 32px 16px; margin-top: 8px; }
+    .result-quote p { font-size: 16px; font-weight: 600; color: var(--accent); line-height: 1.8; }
+    .result-quote .from { font-size: 13px; color: var(--text-secondary); margin-top: 8px; font-weight: 400; }
+    .btn-restart { width: 100%; padding: 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--bg-card); color: var(--text-secondary); font-size: 15px; cursor: pointer; transition: all 0.3s; margin-top: 16px; margin-bottom: 32px; }
+    .btn-restart:hover { border-color: var(--accent); color: var(--accent); }
+    .result-disclaimer { text-align: center; font-size: 12px; color: var(--text-secondary); opacity: 0.5; padding-bottom: 32px; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-up { animation: slideUp 0.5s ease forwards; opacity: 0; }
+    .slide-up:nth-child(2) { animation-delay: 0.1s; }
+    .slide-up:nth-child(3) { animation-delay: 0.2s; }
+    .slide-up:nth-child(4) { animation-delay: 0.3s; }
+    .slide-up:nth-child(5) { animation-delay: 0.4s; }
+    .slide-up:nth-child(6) { animation-delay: 0.5s; }
+    .slide-up:nth-child(7) { animation-delay: 0.6s; }
+    .slide-up:nth-child(8) { animation-delay: 0.7s; }
+  </style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" title="切换亮色/暗色模式">🌙</button>
+
+<div class="container">
+
+  <!-- Landing -->
+  <div class="landing" id="landing">
+    <div class="landing-icon">🚪</div>
+    <h1 class="landing-title">你该辞职<br>还是再撑一年？</h1>
+    <p class="landing-subtitle">不是每一次想辞职都是真的要走，也不是每一次坚持都值得继续耗</p>
+    <div class="landing-features">
+      <span class="landing-feature">🔒 24道精选题</span>
+      <span class="landing-feature">🧠 4种诊断类型</span>
+      <span class="landing-feature">📋 专属建议</span>
+    </div>
+    <div class="landing-desc">
+      <p>你有没有过这种感觉：</p>
+      <p>现在的工作好像还能做。</p>
+      <p>但又总觉得人生不该只这样。</p>
+      <p>想走，怕后悔。</p>
+      <p>想留，又撑不住。</p>
+      <p style="margin-top:12px;">很多人的困惑不是能力不够。</p>
+      <p>而是没有分清——</p>
+      <p>你是该辞职，还是该换个活法。</p>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">开始测试</button>
+    <p class="landing-disclaimer">本测试属于职业探索内容，仅用于个人决策参考，不构成职业规划建议。</p>
+  </div>
+
+  <!-- Quiz -->
+  <div class="quiz" id="quiz">
+    <div class="progress-text" id="progressText">1 / 24</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:4.17%"></div></div>
+    <div class="question-card">
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+    <div class="loading-text" id="loadingText">正在分析你的职业状态……</div>
+  </div>
+
+  <!-- Result -->
+  <div class="result" id="result"></div>
+
+</div>
+
+<script>
+(function(){
+  const theme = localStorage.getItem('quit-quiz-theme');
+  if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  }
+})();
+
+function toggleTheme(){
+  const isDark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('quit-quiz-theme', isDark ? 'dark' : 'light');
+  document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+}
+if(document.documentElement.classList.contains('dark')){
+  document.querySelector('.theme-toggle').textContent = '☀️';
+}
+
+const questions = [
+  { q:"你最近最常出现的念头是？", options:[
+    {text:"我真的不想再干了",type:"leave"},
+    {text:"再坚持一下就好了",type:"hold"},
+    {text:"好累，什么都不想干",type:"tired"},
+    {text:"这样下去不行，得换种方式",type:"pivot"}
+  ]},
+  { q:"你早上醒来想到要上班，第一反应更接近？", options:[
+    {text:"一股强烈的抗拒，甚至身体不适",type:"leave"},
+    {text:"虽然不想去，但去了能进入状态",type:"hold"},
+    {text:"很疲惫，想再睡一会儿",type:"tired"},
+    {text:"想着今天换个方法处理某件事",type:"pivot"}
+  ]},
+  { q:"你对目前工作的不满，持续了多久？", options:[
+    {text:"超过一年，而且越来越重",type:"leave"},
+    {text:"几个月，感觉在熬一个阶段",type:"hold"},
+    {text:"说不上从什么时候开始，就是越来越累",type:"tired"},
+    {text:"一直有，但最近开始想\"是不是我的方式不对\"",type:"pivot"}
+  ]},
+  { q:"过去一年，你有没有过\"终于做成了\"的成就感？", options:[
+    {text:"几乎没有，即使做成了也没感觉",type:"leave"},
+    {text:"偶尔有，但很快又回到瓶颈",type:"hold"},
+    {text:"做成了也很累，感受不到快乐",type:"tired"},
+    {text:"有，但总觉得可以用更好的方式做",type:"pivot"}
+  ]},
+  { q:"你和同事/领导的关系更接近？", options:[
+    {text:"表面和平，内心疏远，价值观完全不同",type:"leave"},
+    {text:"有摩擦，但能沟通，有成长空间",type:"hold"},
+    {text:"关系还行，就是社交让我耗尽了",type:"tired"},
+    {text:"关系不错，但我在里面的角色不太对",type:"pivot"}
+  ]},
+  { q:"想到\"辞职\"这三个字，你更接近哪种感受？", options:[
+    {text:"释然，终于可以说出来了",type:"leave"},
+    {text:"不甘心，觉得再坚持一下就好了",type:"hold"},
+    {text:"兴奋，但随即恐惧",type:"tired"},
+    {text:"不解，明明工作还可以，为什么我这么痛苦",type:"pivot"}
+  ]},
+  { q:"你最近的工作状态更接近？", options:[
+    {text:"机械完成任务，内心毫无波澜",type:"leave"},
+    {text:"还在努力，但感觉碰到了天花板",type:"hold"},
+    {text:"勉强撑着，身体开始出信号（失眠、头痛、胃痛）",type:"tired"},
+    {text:"还在做，但总在想\"有没有更聪明的做法\"",type:"pivot"}
+  ]},
+  { q:"如果现在给你一笔钱，让你自由选择一年，你会？", options:[
+    {text:"彻底离开这个行业，探索全新的方向",type:"leave"},
+    {text:"继续做现在的事，但更深入地研究",type:"hold"},
+    {text:"什么都不做，先休息再说",type:"tired"},
+    {text:"用现在的经验做点不同的尝试",type:"pivot"}
+  ]},
+  { q:"你觉得自己的问题主要出在哪？", options:[
+    {text:"方向不对，这不是我想做的事",type:"leave"},
+    {text:"还没做到位，差那么一口气",type:"hold"},
+    {text:"太累了，没有精力思考对不对",type:"tired"},
+    {text:"方式不对，我可以用更好的方法做",type:"pivot"}
+  ]},
+  { q:"什么时候你最想辞职？", options:[
+    {text:"每天，从早到晚",type:"leave"},
+    {text:"遇到困难的时候，过了就好",type:"hold"},
+    {text:"周日晚上和周一早上",type:"tired"},
+    {text:"当我发现自己又用低效方式工作的时候",type:"pivot"}
+  ]},
+  { q:"别人怎么评价你的工作状态？", options:[
+    {text:"\"你好像对这份工作完全没热情了\"",type:"leave"},
+    {text:"\"你明明很有潜力，怎么就不坚持\"",type:"hold"},
+    {text:"\"你看起来好累\"",type:"tired"},
+    {text:"\"你能力很强，但好像没发挥出来\"",type:"pivot"}
+  ]},
+  { q:"你有没有试过在现在的岗位上做改变？", options:[
+    {text:"试过，没用，问题不在方法在方向",type:"leave"},
+    {text:"还没真正尝试，一直在惯性里",type:"hold"},
+    {text:"试过，但太累了坚持不了",type:"tired"},
+    {text:"试过一些，效果不错，但没系统化",type:"pivot"}
+  ]},
+  { q:"你最害怕的事是？", options:[
+    {text:"再耗五年，变成一个自己讨厌的人",type:"leave"},
+    {text:"差一步就放弃了，后来发现再坚持一下就好了",type:"hold"},
+    {text:"辞了以后更惨",type:"tired"},
+    {text:"一直这样低效下去，浪费自己的能力",type:"pivot"}
+  ]},
+  { q:"你上一次因为工作开心是什么时候？", options:[
+    {text:"想不起来了",type:"leave"},
+    {text:"偶尔有突破的时候",type:"hold"},
+    {text:"放假的时候",type:"tired"},
+    {text:"想出新方法解决问题的时候",type:"pivot"}
+  ]},
+  { q:"你觉得辞职以后最大的风险是？", options:[
+    {text:"短期收入不稳定，但长期可能会更好",type:"leave"},
+    {text:"放弃了正在积累的东西",type:"hold"},
+    {text:"找不到下一份工作，更焦虑",type:"tired"},
+    {text:"其实不想换工作，只是想换个活法",type:"pivot"}
+  ]},
+  { q:"下面哪句话最像你？", options:[
+    {text:"\"我不是在坚持，我是在消耗\"",type:"leave"},
+    {text:"\"我觉得我快看到了\"",type:"hold"},
+    {text:"\"我不知道还要不要继续，我只是好累\"",type:"tired"},
+    {text:"\"问题不在工作，在我做事的方式\"",type:"pivot"}
+  ]},
+  { q:"你周末的状态通常是？", options:[
+    {text:"想着周一又要上班就很丧",type:"leave"},
+    {text:"还在想工作上的事，甚至主动学习",type:"hold"},
+    {text:"瘫着，什么都不想干",type:"tired"},
+    {text:"思考怎么优化下周的工作方式",type:"pivot"}
+  ]},
+  { q:"你有没有想过：如果再撑一年会怎样？", options:[
+    {text:"只会更痛苦，不会更好",type:"leave"},
+    {text:"可能会突破，感觉快了",type:"hold"},
+    {text:"一年？我连下个月都撑不了",type:"tired"},
+    {text:"撑一年没问题，但我不想一直这样",type:"pivot"}
+  ]},
+  { q:"你对\"辞职\"最大的顾虑是？", options:[
+    {text:"没有顾虑，只是还没下定决心",type:"leave"},
+    {text:"怕放弃积累，后悔",type:"hold"},
+    {text:"怕下一份工作也这样",type:"tired"},
+    {text:"其实不一定要辞职，也许换个方式就好了",type:"pivot"}
+  ]},
+  { q:"你最近最大的变化是？", options:[
+    {text:"越来越确定这不是我想做的事",type:"leave"},
+    {text:"越来越接近一个重要的成果",type:"hold"},
+    {text:"越来越累，对什么都提不起兴趣",type:"tired"},
+    {text:"越来越觉得我做事的方法有问题",type:"pivot"}
+  ]},
+  { q:"如果你最好的朋友处于你的状态，你会建议TA？", options:[
+    {text:"\"走吧，别耗了\"",type:"leave"},
+    {text:"\"再坚持一下，你可能快到了\"",type:"hold"},
+    {text:"\"先休息，别冲动\"",type:"tired"},
+    {text:"\"先别走，试试换个方式\"",type:"pivot"}
+  ]},
+  { q:"你有没有发现自己在重复同一种痛苦？", options:[
+    {text:"是的，换公司也没用，因为方向不对",type:"leave"},
+    {text:"是的，但每次痛苦之后都有进步",type:"hold"},
+    {text:"是的，就是累，不停地累",type:"tired"},
+    {text:"是的，因为我一直在用同样的方式做事",type:"pivot"}
+  ]},
+  { q:"你现在最需要的不是辞职，而是？", options:[
+    {text:"不，我确实需要辞职",type:"leave"},
+    {text:"再坚持一段时间的耐心",type:"hold"},
+    {text:"好好休息",type:"tired"},
+    {text:"换一种工作方式",type:"pivot"}
+  ]},
+  { q:"做完这个测试，你最希望得到的答案是？", options:[
+    {text:"\"你确实该走了\"",type:"leave"},
+    {text:"\"再撑一撑，快到了\"",type:"hold"},
+    {text:"\"你不是想辞职，你只是太累了\"",type:"tired"},
+    {text:"\"你不该辞职，你该换个活法\"",type:"pivot"}
+  ]}
+];
+
+const results = {
+  leave: {
+    icon:"🚪",
+    label:"真的该走了",
+    title:"你和这份工作已经深度错位\n再撑一年，只会多耗一年",
+    subtitle:"你反复想辞职不是冲动，而是你的内心已经给出了答案。你只是还没敢听。",
+    core:`
+      <p>你有没有发现：</p>
+      <p>你每天上班的状态是<strong>机械的</strong>。</p>
+      <p>你完成工作的方式是<strong>应付的</strong>。</p>
+      <p>你对未来的期待是<strong>空白的</strong>。</p>
+      <p>这不是倦怠。这是<strong>深度错位</strong>。</p>
+      <p>倦怠是累了，休息能恢复。错位是不匹配，休息也回不来。</p>
+      <p>你已经试过了：换项目、换团队、换心态。都没有真正解决。</p>
+      <p>因为问题不在局部。而在<strong>方向</strong>。</p>
+      <p>很多人以为：再撑一撑就好了。但你心里清楚：<strong>再撑一年，你只会变成一个更疲惫、更麻木的自己。</strong></p>
+    `,
+    childhood:`
+      <p>你可能会问：为什么我这么难下定决心？</p>
+      <p>因为你从小被教育：<strong>"坚持就是胜利""不能半途而废""别人能忍你为什么不能"</strong></p>
+      <p>但没有人告诉你：有些坚持，只是在浪费时间。</p>
+      <p>有些"不能放弃"，不是勇气，是<strong>沉没成本的囚笼</strong>。</p>
+      <p>你已经在这条路上走了很久。你投入了时间、精力、身份认同。</p>
+      <p>放弃意味着承认：这些年，可能走错了。</p>
+      <p>但你想过没有——<strong>承认走错，比继续走错，需要更大的勇气。</strong></p>
+    `,
+    pattern:`
+      <p>你现在的状态，通常是：</p>
+      <p>1. 每天上班像上坟，但还在硬撑。</p>
+      <p>2. 偶尔想辞职，但一想到现实压力就又缩回去了。</p>
+      <p>3. 你开始对什么都提不起兴趣——不是懒，是心死了。</p>
+      <p>4. 你告诉自己"忍忍就好"，但忍了一年又一年。</p>
+      <div class="result-highlight">
+        <p>你有没有想过：<strong>你害怕的不是辞职本身，而是辞职后"我到底想做什么"这个问题？</strong></p>
+      </div>
+    `,
+    blindspot:[
+      "把\"坚持\"当美德 — 在错误方向上的坚持，是最昂贵的浪费",
+      "被沉没成本绑架 — 你不愿离开不是因为值得，而是因为投入太多",
+      "用\"稳定\"麻痹自己 — 你所谓的稳定，只是在稳定的痛苦"
+    ],
+    advice:[
+      "列出：未来十年绝对不想成为的人 — 如果你现在的工作正在把你变成那个人，这就是答案",
+      "不要裸辞，但可以开始准备 — 简历、技能、方向探索，给自己6个月的缓冲期",
+      "跟已经转行的人聊聊 — 你会发现，离开没有你想的那么可怕",
+      "接受\"走错了\"这件事 — 承认走错不是失败，是最早的转弯"
+    ],
+    warning: true,
+    warningText: "⚠️ 如果你的身体已经出现失眠、头痛、胃痛、情绪崩溃等信号——这不是矫情，是你的身体在替你做决定。请认真对待这些信号。",
+    quote:"在错误方向上的坚持，是最昂贵的放弃。",
+    quoteFrom:"给该走了的你"
+  },
+  hold: {
+    icon:"🌱",
+    label:"再撑一撑",
+    title:"你离突破可能只差一步\n别在快到的时候离开",
+    subtitle:"你以为自己该走了，但其实你正在经历最关键的积累期。离开才是最大的浪费。",
+    core:`
+      <p>你现在最大的风险。</p>
+      <p>不是选错方向。</p>
+      <p>而是：<strong>在即将收获的时候离开。</strong></p>
+      <p>很多人想换方向，是因为看不到积累正在发生。</p>
+      <p>你已经完成了很多别人做不到的事情：积累经验、建立认知、形成方法、理解行业。</p>
+      <p>只是这些东西<strong>还没有全部兑现</strong>。</p>
+      <p>所以你开始产生一种错觉：是不是换个方向会更快。</p>
+      <p>职业成长有一个特点：</p>
+      <p>前几年：增长缓慢。中间几年：开始加速。后期：爆发式增长。</p>
+      <p>但绝大多数人，都会在中间离开。</p>
+      <p>因为：<strong>复利最难熬的阶段，恰好是看不见结果的时候。</strong></p>
+    `,
+    childhood:`
+      <p>你为什么会怀疑自己？</p>
+      <p>因为你总是在看别人。看别人转行成功了。看别人赚更多了。看别人好像比你快。</p>
+      <p>你越看越焦虑。越焦虑越想走。</p>
+      <p>但你有没有想过：<strong>你看到的，是别人的结果。你看不到的，是他们熬过的那些年。</strong></p>
+      <p>很多人成功了，不是因为他们换得早。恰恰是因为他们<strong>撑过了最难的那段时间</strong>。</p>
+      <p>而你现在，就站在那段时间里。</p>
+    `,
+    pattern:`
+      <p>你现在的状态，通常是：</p>
+      <p>1. 有时候觉得快到瓶颈了，但偶尔又会突破一下。</p>
+      <p>2. 你还在学习、还在成长，但总觉得不够快。</p>
+      <p>3. 你羡慕别人的"成果"，但忘了自己正在"过程"里。</p>
+      <p>4. 你想走的念头，常常出现在看不到进度的时候。</p>
+      <div class="result-highlight">
+        <p>你有没有想过：<strong>你现在最需要的不是换方向，而是一个里程碑？给自己设一个6个月的目标，看能不能做到。</strong></p>
+      </div>
+    `,
+    blindspot:[
+      "把\"瓶颈\"当成\"天花板\" — 瓶颈是暂时的，天花板才是永久的，别搞混了",
+      "因为别人成功而焦虑 — 别人的时间线不是你的时间线",
+      "把\"看不见结果\"当成\"没有积累\" — 根在地下生长的时候，你看不到"
+    ],
+    advice:[
+      "给自己设一个6个月的里程碑 — 能做到就继续，做不到再考虑走",
+      "找到你\"别人做不了、你能做\"的事情 — 这就是你的壁垒",
+      "停止横向比较 — 把精力从\"别人怎样\"转到\"我还能做什么\"",
+      "记录你的积累 — 你比你以为的走得远，只是你没停下来看过"
+    ],
+    quote:"复利最难熬的阶段，恰好是快要兑现的时候。",
+    quoteFrom:"给该坚持的你"
+  },
+  tired: {
+    icon:"🔋",
+    label:"不是想辞职，只是太累了",
+    title:"你不是想走，你只是撑不住了\n先别做重大决定，先让自己活过来",
+    subtitle:"你的辞职冲动不是理性判断，而是身体和情绪在替你喊停。这时候做的决定，往往会后悔。",
+    core:`
+      <p>你最近确实很想改变。</p>
+      <p>但这种改变冲动，更多来自<strong>疲惫</strong>。而不是清晰判断。</p>
+      <p>你不是想换方向。你是<strong>什么都不想了</strong>。</p>
+      <p>你有没有发现：</p>
+      <p>你不仅对工作没兴趣，对生活也没兴趣。</p>
+      <p>你不仅不想上班，也不想社交、不想运动、不想做任何事。</p>
+      <p>你以为这是对工作的厌倦。但其实——<strong>这是整体性的耗竭。</strong></p>
+      <p>职业倦怠最大的欺骗性在于：它让你以为问题出在工作上。但换了工作，你可能还是这样。</p>
+      <p>因为问题不在工作。<strong>问题在于你已经空了。</strong></p>
+    `,
+    childhood:`
+      <p>你为什么会把自己耗到这个地步？</p>
+      <p>因为你习惯了硬撑。</p>
+      <p>从小你学会的是：<strong>"再忍忍就好了""别人都能扛你为什么不能""别矫情"</strong></p>
+      <p>于是你忽略了自己的疲惫信号。一次次告诉自己"没事"。</p>
+      <p>直到有一天，你发现自己连起床都做不到。</p>
+      <p>这不是软弱。这是<strong>你终于撑不住了</strong>。</p>
+      <p>就像一根橡皮筋：一直拉一直拉，不会断。但松手之后，它再也回不到原来的样子了。</p>
+    `,
+    pattern:`
+      <p>你现在的状态，通常是：</p>
+      <p>1. 每天都在想辞职，但又说不清具体想做什么。</p>
+      <p>2. 周日晚上就开始焦虑，周一早上浑身难受。</p>
+      <p>3. 你以为换个环境就好了，但回忆一下——上一份工作你也是这种感觉。</p>
+      <p>4. 你的身体已经开始发出信号：失眠、头痛、胃痛、情绪崩溃。</p>
+      <div class="result-highlight">
+        <p>你有没有想过：<strong>你真正需要的不是辞职，而是休息？一个真正的、彻底的、不带负罪感的休息。</strong></p>
+      </div>
+    `,
+    blindspot:[
+      "把\"倦怠\"当成\"不适合\" — 你不是不合适，你是没电了",
+      "以为换工作就能解决 — 空着的人去哪里都一样累",
+      "不敢停下来 — 你觉得休息是浪费，但耗尽才是真正的浪费"
+    ],
+    advice:[
+      "先休息，再决定 — 在极度疲惫时做的决定，大概率会后悔",
+      "认真对待身体信号 — 失眠、头痛、胃痛不是\"小问题\"，是身体在替你喊停",
+      "给自己一个不带负罪感的假期 — 哪怕只有3天，手机关机，什么都不想",
+      "区分\"不喜欢\"和\"太累了\" — 恢复精力之后再问自己：我到底是不喜欢，还是只是撑不住了"
+    ],
+    warning: true,
+    warningText: "⚠️ 如果你持续出现严重失眠、情绪低落、对一切失去兴趣，这可能不仅仅是职业倦怠。请考虑寻求专业帮助，这不是软弱，是对自己负责。",
+    quote:"你不是不够坚强，你只是撑了太久。",
+    quoteFrom:"给太累的你"
+  },
+  pivot: {
+    icon:"🔄",
+    label:"你不该辞职，你该换个活法",
+    title:"问题不在工作，在你做事的方式\n你不需要重来，你需要重组",
+    subtitle:"你和这份工作之间并不存在严重错位。你真正需要改变的，是工作的方式，而不是工作本身。",
+    core:`
+      <p>你有没有发现一个矛盾：</p>
+      <p>你其实并不讨厌这份工作。你甚至觉得它还有价值。</p>
+      <p>但你就是痛苦。就是想走。</p>
+      <p>为什么？</p>
+      <p>因为<strong>问题不在你做什么，而在你怎么做。</strong></p>
+      <p>你可能一直用最低效的方式在工作。</p>
+      <p>你可能把太多精力放在不重要的事情上。</p>
+      <p>你可能从未认真想过：有没有更聪明的方式做现在的事？</p>
+      <p>很多想辞职的人，不是真的想走。<strong>他们只是想逃离一种让自己痛苦的工作方式。</strong></p>
+      <p>但如果你换了工作，还是用同样的方式做事呢？</p>
+      <p>你还是会痛苦的。<strong>只是换个地方痛苦而已。</strong></p>
+    `,
+    childhood:`
+      <p>你为什么会陷入这种状态？</p>
+      <p>因为你习惯了"努力=结果"的信念。</p>
+      <p>从小你被教育：<strong>"只要肯吃苦就行""别人能做到你也可以"</strong></p>
+      <p>但没有人教你：<strong>方法比努力重要。方向比速度重要。</strong></p>
+      <p>于是你一直在用力，但从未想过用力的方式对不对。</p>
+      <p>你把"忙碌"当成了"高效"。把"辛苦"当成了"正确"。</p>
+      <p>你不是能力不够。<strong>你只是需要一套更聪明的工作系统。</strong></p>
+    `,
+    pattern:`
+      <p>你现在的状态，通常是：</p>
+      <p>1. 工作内容没问题，但你的工作方式让你很痛苦。</p>
+      <p>2. 你总在低效的事情上消耗大量时间。</p>
+      <p>3. 你偶尔试过改变方式，但没坚持下来。</p>
+      <p>4. 你想辞职，但又说不清到底不喜欢什么。</p>
+      <div class="result-highlight">
+        <p>你有没有想过：<strong>你不该辞职，你该换一套工作系统？用更少的时间做更重要的事。</strong></p>
+      </div>
+    `,
+    blindspot:[
+      "把\"方法问题\"当成\"方向问题\" — 你不需要换路，你需要换走路的方式",
+      "把\"忙碌\"当成\"高效\" — 你可能80%的时间在做只有20%价值的事",
+      "不敢改变工作方式 — 怕被说不努力，但聪明地工作比辛苦地工作更重要"
+    ],
+    advice:[
+      "记录一周的时间花在哪 — 你会发现大量时间在低价值的事情上",
+      "找到你\"最不想做但一直在做\"的事 — 它们就是你痛苦的根源",
+      "试试：每天只做3件最重要的事 — 剩下的能推就推，能简就简",
+      "别急着辞职，先试3个月新方式 — 如果换方式之后还是痛苦，再考虑走也不迟"
+    ],
+    quote:"你不需要重来，你需要更聪明地来。",
+    quoteFrom:"给该换个活法的你"
+  }
+};
+
+let currentQuestion = 0;
+let scores = { leave:0, hold:0, tired:0, pivot:0 };
+
+function startQuiz(){
+  currentQuestion=0;
+  scores={leave:0,hold:0,tired:0,pivot:0};
+  document.getElementById('landing').style.display='none';
+  document.getElementById('quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=questions[currentQuestion];
+  document.getElementById('progressText').textContent=`${currentQuestion+1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width=`${((currentQuestion+1)/questions.length)*100}%`;
+  document.getElementById('questionText').textContent=q.q;
+  const c=document.getElementById('optionsContainer');
+  c.innerHTML='';
+  q.options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='option';
+    btn.textContent=opt.text;
+    btn.addEventListener('click',()=>selectOption(opt.type,btn));
+    c.appendChild(btn);
+  });
+  document.getElementById('questionText').style.animation='none';
+  document.getElementById('questionText').offsetHeight;
+  document.getElementById('questionText').style.animation='fadeIn 0.3s ease';
+}
+
+function selectOption(type,btn){
+  btn.classList.add('selected');
+  document.querySelectorAll('.option').forEach(b=>{b.style.pointerEvents='none';});
+  scores[type]++;
+  setTimeout(()=>{
+    currentQuestion++;
+    if(currentQuestion<questions.length) renderQuestion();
+    else showLoading();
+  },400);
+}
+
+function showLoading(){
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('loading').classList.add('active');
+  const texts=[
+    '正在分析你的职业状态……',
+    '正在识别你的辞职动机……',
+    '正在评估当前岗位复利空间……',
+    '正在生成辞职决策诊断报告……'
+  ];
+  let i=0;
+  const textEl=document.getElementById('loadingText');
+  const interval=setInterval(()=>{
+    i++;
+    if(i<texts.length){
+      textEl.style.animation='none';
+      textEl.offsetHeight;
+      textEl.textContent=texts[i];
+      textEl.style.animation='fadeIn 0.4s ease';
+    }else{
+      clearInterval(interval);
+      showResult();
+    }
+  },800);
+}
+
+function showResult(){
+  document.getElementById('loading').classList.remove('active');
+  let maxType='leave',maxScore=0;
+  for(const[t,s]of Object.entries(scores)){if(s>maxScore){maxScore=s;maxType=t;}}
+  const r=results[maxType];
+  const el=document.getElementById('result');
+
+  let warningHtml='';
+  if(r.warning){
+    warningHtml=`<div class="result-warning slide-up"><p>${r.warningText}</p></div>`;
+  }
+
+  el.innerHTML=`
+    <div class="result-header slide-up">
+      <div class="result-icon">${r.icon}</div>
+      <div class="result-type-label">${r.label}</div>
+      <h2 class="result-title">${r.title.replace(/\\n/g,'<br>')}</h2>
+      <p class="result-subtitle">${r.subtitle}</p>
+    </div>
+    ${warningHtml}
+    <div class="result-card slide-up">
+      <div class="result-card-title">🔍 你的状态诊断</div>
+      ${r.core}
+    </div>
+    <div class="result-card slide-up">
+      <div class="result-card-title">🧠 为什么你一直在纠结</div>
+      ${r.childhood}
+    </div>
+    <div class="result-card slide-up">
+      <div class="result-card-title">🔄 你的循环模式</div>
+      ${r.pattern}
+    </div>
+    <div class="result-card slide-up">
+      <div class="result-card-title">⚠️ 你正在忽略的盲区</div>
+      <ul class="result-blind-list">${r.blindspot.map(b=>`<li>${b}</li>`).join('')}</ul>
+    </div>
+    <div class="result-card slide-up">
+      <div class="result-card-title">💡 你可以尝试</div>
+      <ul class="result-advice-list">${r.advice.map((a,i)=>`<li><span class="num">${i+1}</span><span>${a}</span></li>`).join('')}</ul>
+    </div>
+    <div class="result-quote slide-up">
+      <p>${r.quote}</p>
+      <div class="from">— ${r.quoteFrom}</div>
+    </div>
+    <button class="btn-restart slide-up" onclick="restart()">🔄 重新测试</button>
+    <p class="result-disclaimer slide-up">本测试属于职业探索内容，仅用于个人决策参考，不构成职业规划建议。</p>
+  `;
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart(){
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('result').innerHTML='';
+  document.getElementById('landing').style.display='flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
